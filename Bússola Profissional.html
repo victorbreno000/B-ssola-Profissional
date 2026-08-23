@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bússola Profissional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#132B32;
+    --ink-2:#1B3B44;
+    --paper:#FBF7EF;
+    --paper-dim:#EDE6D6;
+    --gold:#DFA23A;
+    --coral:#E1684F;
+    --teal:#4E9F8B;
+    --line: rgba(251,247,239,0.14);
+    --line-strong: rgba(251,247,239,0.28);
+    --cat1:#4E9F8B;
+    --cat2:#DFA23A;
+    --cat3:#5C7AEA;
+    --cat4:#9C7AE0;
+    --cat5:#E1698F;
+    --cat6:#7BAE6F;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--ink);
+    color: var(--paper);
+    font-family:'Inter', sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background: var(--gold); color: var(--ink); }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding: 42px 28px 100px; }
+
+  /* ---------- HEADER ---------- */
+  header{ margin-bottom: 40px; position:relative; }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color: var(--gold); margin-bottom:14px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{ content:""; width:26px; height:1px; background:var(--gold); display:inline-block; }
+  h1{
+    font-family:'Fraunces', serif; font-weight:600; font-size: clamp(34px,5vw,54px);
+    margin:0 0 14px; letter-spacing:-0.01em;
+  }
+  h1 em{ font-style:italic; color:var(--coral); }
+  .lede{ max-width: 640px; color: rgba(251,247,239,0.78); font-size:16px; }
+  .gradient-bar{
+    height:4px; width:100%; margin-top:28px; border-radius:2px;
+    background: linear-gradient(90deg,#5C7AEA 0%, #4E9F8B 22%, #7BAE6F 42%, #DFA23A 62%, #E1684F 82%, #E1698F 100%);
+  }
+
+  /* ---------- LAYOUT: control panel ---------- */
+  .panel{
+    display:grid; grid-template-columns: 1.15fr 0.85fr; gap:34px;
+    background: var(--ink-2); border:1px solid var(--line); border-radius:18px;
+    padding: 30px; margin-bottom: 54px;
+  }
+  @media (max-width:880px){ .panel{ grid-template-columns:1fr; } }
+
+  .panel h2{
+    font-family:'Fraunces', serif; font-weight:600; font-size:20px; margin:0 0 4px;
+  }
+  .panel .sub{ font-size:13px; color:rgba(251,247,239,0.6); margin-bottom:20px; }
+
+  .sliders{ display:grid; grid-template-columns: 1fr 1fr; gap: 18px 26px; }
+  @media (max-width:560px){ .sliders{ grid-template-columns:1fr; } }
+
+  .slider-row label{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-size:13.5px; font-weight:600; margin-bottom:6px;
+  }
+  .slider-row .val{
+    font-family:'JetBrains Mono', monospace; font-weight:700; font-size:13px;
+    color: var(--ink); background: var(--gold); border-radius:5px; padding:1px 7px; min-width:20px; text-align:center;
+  }
+  input[type=range]{
+    -webkit-appearance:none; width:100%; height:6px; border-radius:4px;
+    background: linear-gradient(90deg,#5C7AEA, #4E9F8B, #7BAE6F, #DFA23A, #E1684F, #E1698F);
+    outline:none; cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:18px; height:18px; border-radius:50%;
+    background: var(--paper); border:3px solid var(--ink); cursor:pointer;
+    box-shadow: 0 0 0 1px rgba(251,247,239,0.5);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:18px; height:18px; border-radius:50%;
+    background: var(--paper); border:3px solid var(--ink); cursor:pointer;
+  }
+
+  /* ---------- RADAR ---------- */
+  .radar-box{ display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .radar-box svg{ width:100%; max-width:340px; height:auto; }
+  .radar-label{
+    font-size:10.5px; fill: rgba(251,247,239,0.55); font-family:'Inter',sans-serif;
+  }
+  .radar-fill{ fill: rgba(223,162,58,0.28); stroke: var(--gold); stroke-width:2; }
+  .radar-ring{ fill:none; stroke: rgba(251,247,239,0.14); stroke-width:1; }
+  .radar-axis{ stroke: rgba(251,247,239,0.14); stroke-width:1; }
+  .radar-summary{
+    margin-top:14px; text-align:center; font-family:'JetBrains Mono',monospace; font-size:12px;
+    color: rgba(251,247,239,0.6);
+  }
+  .radar-summary b{ color: var(--gold); }
+
+  /* ---------- FILTERS ---------- */
+  .filters{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom: 28px; }
+  .filter-btn{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:13px;
+    padding:8px 16px; border-radius:100px; cursor:pointer;
+    border:1px solid var(--line-strong); background:transparent; color: var(--paper);
+    transition: all .15s ease;
+  }
+  .filter-btn:hover{ border-color: var(--gold); }
+  .filter-btn.active{ background: var(--paper); color: var(--ink); border-color:var(--paper); }
+  .filter-dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:7px; position:relative; top:-1px; }
+
+  .results-head{
+    display:flex; justify-content:space-between; align-items:baseline; margin-bottom:18px;
+    border-bottom:1px solid var(--line); padding-bottom:12px;
+  }
+  .results-head h2{ font-family:'Fraunces',serif; font-size:22px; margin:0; font-weight:600; }
+  .results-count{ font-family:'JetBrains Mono',monospace; font-size:12px; color:rgba(251,247,239,0.55); }
+
+  /* ---------- CARDS ---------- */
+  .grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(272px,1fr)); gap:16px; }
+  .card{
+    background: var(--ink-2); border:1px solid var(--line); border-radius:14px; padding:20px;
+    position:relative; overflow:hidden; transition: transform .15s ease, border-color .15s ease;
+  }
+  .card:hover{ transform: translateY(-2px); border-color: var(--line-strong); }
+  .card::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background: var(--cat-color, var(--gold));
+  }
+  .card.top::before{ width:6px; }
+  .card-top-tag{
+    position:absolute; top:14px; right:14px; font-family:'JetBrains Mono',monospace;
+    font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    color: var(--ink); background: var(--gold); padding:3px 8px; border-radius:5px;
+  }
+  .card-cat{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+    color: var(--cat-color, var(--gold)); margin-bottom:8px;
+  }
+  .card h3{ font-family:'Fraunces',serif; font-weight:600; font-size:18px; margin:0 0 8px; padding-right: 54px;}
+  .card p{ font-size:13px; color: rgba(251,247,239,0.72); margin:0 0 14px; }
+  .match-row{ display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .match-bar-bg{ flex:1; height:6px; border-radius:4px; background: rgba(251,247,239,0.12); overflow:hidden; }
+  .match-bar-fill{ height:100%; border-radius:4px; background: var(--cat-color, var(--gold)); }
+  .match-pct{ font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; min-width:38px; text-align:right; }
+  .skills-tags{ display:flex; flex-wrap:wrap; gap:6px; }
+  .tag{
+    font-size:11px; padding:3px 9px; border-radius:100px; border:1px solid var(--line-strong);
+    color: rgba(251,247,239,0.75);
+  }
+  .tag.hit{ border-color: var(--cat-color, var(--gold)); color: var(--paper); background: rgba(251,247,239,0.06); }
+
+  footer{ margin-top:60px; padding-top:20px; border-top:1px solid var(--line); font-size:12px; color: rgba(251,247,239,0.4); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Projeto de Vida</div>
+    <h1>Do termômetro à <em>bússola</em> profissional</h1>
+    <p class="lede">Use os mesmos valores que você marcou no termômetro de habilidades (0 a 5) para descobrir quais das 60 profissões mais combinam com o seu perfil.</p>
+    <div class="gradient-bar"></div>
+  </header>
+
+  <div class="panel">
+    <div>
+      <h2>Seu termômetro</h2>
+      <div class="sub">Ajuste cada controle com a nota que você já deu a essa habilidade.</div>
+      <div class="sliders" id="sliders"></div>
+    </div>
+    <div class="radar-box">
+      <h2 style="align-self:flex-start;">Seu perfil</h2>
+      <svg id="radar" viewBox="0 0 320 320"></svg>
+      <div class="radar-summary" id="radarSummary"></div>
+    </div>
+  </div>
+
+  <div class="results-head">
+    <h2>Profissões conectadas a você</h2>
+    <div class="results-count" id="resultsCount"></div>
+  </div>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>Bússola Profissional · material de apoio para a atividade do termômetro de habilidades</footer>
+</div>
+
+<script>
+const SKILLS = [
+  "Liderança","Trabalho em equipe","Criatividade","Resolução de problemas",
+  "Organização e gestão de tempo","Adaptabilidade","Empatia","Atenção aos detalhes",
+  "Raciocínio lógico","Responsabilidade","Pensamento crítico","Iniciativa e proatividade",
+  "Negociação","Inteligência emocional"
+];
+const SKILL_SHORT = {
+  "Liderança":"Liderança","Trabalho em equipe":"Equipe","Criatividade":"Criativ.",
+  "Resolução de problemas":"Problemas","Organização e gestão de tempo":"Organiz.",
+  "Adaptabilidade":"Adapt.","Empatia":"Empatia","Atenção aos detalhes":"Detalhes",
+  "Raciocínio lógico":"Lógico","Responsabilidade":"Respons.","Pensamento crítico":"Crítico",
+  "Iniciativa e proatividade":"Iniciativa","Negociação":"Negoc.","Inteligência emocional":"Emocional"
+};
+
+const CATEGORIES = [
+  {id:1, name:"Saúde e Bem-Estar", color:"var(--cat1)"},
+  {id:2, name:"Educação, Humanidades e Sociedade", color:"var(--cat2)"},
+  {id:3, name:"Negócios, Gestão e Comunicação", color:"var(--cat3)"},
+  {id:4, name:"Ciência, Tecnologia e Engenharia", color:"var(--cat4)"},
+  {id:5, name:"Artes, Cultura e Indústrias Criativas", color:"var(--cat5)"},
+  {id:6, name:"Meio Ambiente, Serviços e Novas Profissões", color:"var(--cat6)"}
+];
+
+const PROFESSIONS = [
+{c:1,n:"Médico(a)",s:["Inteligência emocional","Pensamento crítico","Responsabilidade"],d:"Precisa analisar informações, tomar decisões importantes e lidar com pessoas em situações delicadas."},
+{c:1,n:"Enfermeiro(a)",s:["Empatia","Responsabilidade","Trabalho em equipe","Inteligência emocional"],d:"O cuidado com pacientes exige atenção, sensibilidade, responsabilidade e cooperação com outros profissionais."},
+{c:1,n:"Psicólogo(a)",s:["Empatia","Inteligência emocional","Pensamento crítico","Adaptabilidade"],d:"Precisa compreender diferentes pessoas e situações, adaptando sua abordagem às necessidades de cada indivíduo."},
+{c:1,n:"Dentista",s:["Atenção aos detalhes","Responsabilidade","Raciocínio lógico","Empatia"],d:"O trabalho exige precisão técnica, concentração e capacidade de compreender as necessidades do paciente."},
+{c:1,n:"Fisioterapeuta",s:["Empatia","Resolução de problemas","Adaptabilidade","Responsabilidade"],d:"Cada paciente apresenta necessidades diferentes, exigindo estratégias personalizadas de tratamento."},
+{c:1,n:"Nutricionista",s:["Raciocínio lógico","Empatia","Atenção aos detalhes","Responsabilidade"],d:"Precisa analisar informações e desenvolver orientações adequadas às características de cada pessoa."},
+{c:1,n:"Veterinário(a)",s:["Empatia","Atenção aos detalhes","Responsabilidade","Resolução de problemas"],d:"Combina conhecimento técnico com cuidado e capacidade de identificar e solucionar problemas."},
+{c:1,n:"Terapeuta ocupacional",s:["Empatia","Criatividade","Adaptabilidade","Resolução de problemas"],d:"Desenvolve estratégias personalizadas para melhorar a autonomia e a qualidade de vida."},
+{c:1,n:"Fonoaudiólogo(a)",s:["Empatia","Atenção aos detalhes","Adaptabilidade","Inteligência emocional"],d:"Precisa identificar necessidades específicas e adaptar as estratégias de atendimento."},
+{c:1,n:"Farmacêutico(a)",s:["Responsabilidade","Atenção aos detalhes","Organização e gestão de tempo","Raciocínio lógico"],d:"Trabalha com informações e produtos que exigem precisão, controle e organização."},
+
+{c:2,n:"Professor(a)",s:["Liderança","Empatia","Criatividade","Inteligência emocional"],d:"Precisa conduzir grupos, compreender diferentes alunos, criar estratégias de aprendizagem e administrar conflitos."},
+{c:2,n:"Professor(a) universitário(a)",s:["Pensamento crítico","Criatividade","Liderança","Responsabilidade"],d:"Além de ensinar, produz conhecimento, orienta estudantes e participa de projetos acadêmicos."},
+{c:2,n:"Historiador(a)",s:["Pensamento crítico","Atenção aos detalhes","Raciocínio lógico"],d:"Analisa fontes, confronta informações e constrói interpretações sobre acontecimentos históricos."},
+{c:2,n:"Geógrafo(a)",s:["Pensamento crítico","Raciocínio lógico","Resolução de problemas"],d:"Analisa as relações entre sociedade, território, economia e meio ambiente."},
+{c:2,n:"Sociólogo(a)",s:["Pensamento crítico","Empatia","Raciocínio lógico"],d:"Estuda comportamentos e relações sociais buscando compreender diferentes perspectivas."},
+{c:2,n:"Antropólogo(a)",s:["Empatia","Pensamento crítico","Adaptabilidade"],d:"Precisa compreender diferentes culturas e modos de vida sem partir de julgamentos preconcebidos."},
+{c:2,n:"Assistente social",s:["Empatia","Responsabilidade","Resolução de problemas"],d:"Atua diante de problemas sociais e precisa compreender necessidades individuais e coletivas."},
+{c:2,n:"Cientista político(a)",s:["Pensamento crítico","Negociação","Raciocínio lógico"],d:"Analisa relações de poder, instituições, conflitos e diferentes interesses sociais."},
+{c:2,n:"Bibliotecário(a)",s:["Organização e gestão de tempo","Atenção aos detalhes","Responsabilidade"],d:"Organiza informações e facilita o acesso das pessoas ao conhecimento."},
+{c:2,n:"Diplomata",s:["Negociação","Empatia","Pensamento crítico","Inteligência emocional"],d:"Precisa representar interesses, dialogar com diferentes culturas e construir acordos."},
+
+{c:3,n:"Administrador(a)",s:["Liderança","Organização e gestão de tempo","Raciocínio lógico","Negociação"],d:"Coordena recursos, pessoas e processos para alcançar objetivos."},
+{c:3,n:"Empreendedor(a)",s:["Iniciativa e proatividade","Adaptabilidade","Resolução de problemas","Negociação"],d:"Precisa identificar oportunidades, tomar decisões e adaptar-se às mudanças."},
+{c:3,n:"Gerente de projetos",s:["Liderança","Organização e gestão de tempo","Trabalho em equipe","Resolução de problemas"],d:"Coordena pessoas, prazos e recursos para transformar um projeto em resultado."},
+{c:3,n:"Profissional de Recursos Humanos",s:["Empatia","Negociação","Inteligência emocional","Trabalho em equipe"],d:"Lida diretamente com pessoas, conflitos, seleção e desenvolvimento profissional."},
+{c:3,n:"Consultor(a) empresarial",s:["Pensamento crítico","Raciocínio lógico","Resolução de problemas","Negociação"],d:"Analisa situações e propõe soluções para melhorar organizações."},
+{c:3,n:"Analista financeiro",s:["Raciocínio lógico","Pensamento crítico","Atenção aos detalhes"],d:"Analisa dados e riscos para apoiar decisões financeiras."},
+{c:3,n:"Contador(a)",s:["Atenção aos detalhes","Organização e gestão de tempo","Responsabilidade"],d:"Trabalha com informações financeiras que exigem precisão e controle."},
+{c:3,n:"Jornalista",s:["Pensamento crítico","Atenção aos detalhes","Iniciativa e proatividade"],d:"Precisa investigar, verificar informações e buscar diferentes perspectivas."},
+{c:3,n:"Publicitário(a)",s:["Criatividade","Negociação","Trabalho em equipe","Adaptabilidade"],d:"Cria estratégias de comunicação considerando públicos, objetivos e tendências."},
+{c:3,n:"Relações públicas",s:["Negociação","Empatia","Liderança","Trabalho em equipe"],d:"Atua na comunicação entre organizações e diferentes públicos."},
+
+{c:4,n:"Engenheiro(a) civil",s:["Raciocínio lógico","Organização e gestão de tempo","Responsabilidade","Atenção aos detalhes"],d:"Projetos e obras exigem planejamento, precisão e cumprimento de normas de segurança."},
+{c:4,n:"Engenheiro(a) ambiental",s:["Pensamento crítico","Resolução de problemas","Responsabilidade"],d:"Busca soluções para problemas ambientais considerando diferentes impactos."},
+{c:4,n:"Engenheiro(a) mecânico(a)",s:["Raciocínio lógico","Resolução de problemas","Atenção aos detalhes"],d:"Desenvolve máquinas e sistemas e precisa solucionar problemas técnicos."},
+{c:4,n:"Programador(a)",s:["Raciocínio lógico","Resolução de problemas","Atenção aos detalhes"],d:"Desenvolve códigos e precisa identificar e corrigir erros com precisão."},
+{c:4,n:"Engenheiro(a) de software",s:["Raciocínio lógico","Resolução de problemas","Trabalho em equipe"],d:"Desenvolve sistemas complexos em colaboração com diferentes profissionais."},
+{c:4,n:"Cientista de dados",s:["Raciocínio lógico","Pensamento crítico","Atenção aos detalhes"],d:"Analisa grandes quantidades de dados para encontrar padrões e apoiar decisões."},
+{c:4,n:"Especialista em inteligência artificial",s:["Raciocínio lógico","Resolução de problemas","Iniciativa e proatividade"],d:"Trabalha com tecnologias em constante evolução e precisa desenvolver novas soluções."},
+{c:4,n:"Especialista em cibersegurança",s:["Atenção aos detalhes","Raciocínio lógico","Pensamento crítico"],d:"Identifica ameaças e vulnerabilidades para proteger sistemas e informações."},
+{c:4,n:"Astrônomo(a)",s:["Raciocínio lógico","Pensamento crítico","Atenção aos detalhes"],d:"Pesquisa fenômenos complexos utilizando observação, dados e investigação científica."},
+{c:4,n:"Arqueólogo(a)",s:["Pensamento crítico","Raciocínio lógico","Atenção aos detalhes","Resolução de problemas"],d:"Analisa vestígios e evidências para reconstruir aspectos das sociedades do passado."},
+
+{c:5,n:"Designer gráfico",s:["Criatividade","Atenção aos detalhes","Adaptabilidade"],d:"Desenvolve soluções visuais para diferentes públicos, projetos e necessidades."},
+{c:5,n:"Arquiteto(a)",s:["Criatividade","Raciocínio lógico","Atenção aos detalhes"],d:"Precisa unir criatividade, estética, funcionalidade e viabilidade técnica."},
+{c:5,n:"Ator/Atriz",s:["Criatividade","Inteligência emocional","Trabalho em equipe"],d:"Precisa interpretar emoções, desenvolver personagens e trabalhar coletivamente."},
+{c:5,n:"Diretor(a) de cinema",s:["Liderança","Criatividade","Trabalho em equipe","Organização e gestão de tempo"],d:"Coordena diferentes profissionais para transformar uma ideia em produção audiovisual."},
+{c:5,n:"Roteirista",s:["Criatividade","Pensamento crítico","Atenção aos detalhes"],d:"Cria histórias, personagens e diálogos mantendo coerência e capacidade de comunicação."},
+{c:5,n:"Músico(a)",s:["Criatividade","Inteligência emocional","Iniciativa e proatividade"],d:"Utiliza criatividade e expressão emocional e precisa desenvolver autonomia profissional."},
+{c:5,n:"Fotógrafo(a)",s:["Criatividade","Atenção aos detalhes","Adaptabilidade"],d:"Precisa perceber oportunidades visuais e adaptar-se a diferentes ambientes."},
+{c:5,n:"Desenvolvedor(a) de jogos",s:["Criatividade","Raciocínio lógico","Resolução de problemas"],d:"Combina tecnologia, narrativa e criatividade para desenvolver experiências interativas."},
+{c:5,n:"UX/UI Designer",s:["Empatia","Criatividade","Atenção aos detalhes","Resolução de problemas"],d:"Cria produtos digitais pensando na experiência e nas necessidades do usuário."},
+{c:5,n:"Criador(a) de conteúdo digital",s:["Criatividade","Iniciativa e proatividade","Adaptabilidade","Empatia"],d:"Precisa criar conteúdos relevantes, compreender seu público e acompanhar mudanças nas plataformas."},
+
+{c:6,n:"Biólogo(a)",s:["Pensamento crítico","Raciocínio lógico","Atenção aos detalhes"],d:"Investiga organismos e fenômenos naturais a partir de observação e análise."},
+{c:6,n:"Gestor(a) ambiental",s:["Responsabilidade","Organização e gestão de tempo","Resolução de problemas"],d:"Desenvolve e acompanha projetos voltados à preservação ambiental."},
+{c:6,n:"Especialista em sustentabilidade",s:["Pensamento crítico","Resolução de problemas","Iniciativa e proatividade"],d:"Busca formas de tornar organizações e atividades mais sustentáveis."},
+{c:6,n:"Urbanista",s:["Raciocínio lógico","Pensamento crítico","Resolução de problemas"],d:"Planeja cidades considerando mobilidade, habitação, ambiente e qualidade de vida."},
+{c:6,n:"Organizador(a) de eventos",s:["Organização e gestão de tempo","Iniciativa e proatividade","Resolução de problemas","Trabalho em equipe"],d:"Coordena pessoas, fornecedores, prazos e imprevistos."},
+{c:6,n:"Guia de turismo",s:["Empatia","Criatividade","Adaptabilidade"],d:"Precisa lidar com diferentes públicos e adaptar experiências."},
+{c:6,n:"Piloto de avião",s:["Responsabilidade","Atenção aos detalhes","Raciocínio lógico"],d:"Exige concentração, tomada de decisões e rigorosos procedimentos de segurança."},
+{c:6,n:"Especialista em experiência do cliente",s:["Empatia","Resolução de problemas","Pensamento crítico"],d:"Busca compreender dificuldades dos clientes e melhorar sua experiência."},
+{c:6,n:"Especialista em Marketing Esportivo",s:["Criatividade","Negociação","Trabalho em equipe","Iniciativa e proatividade"],d:"Desenvolve estratégias para atletas, clubes e eventos esportivos, articulando comunicação, marcas, público e oportunidades de negócio."},
+{c:6,n:"Perito(a) criminal",s:["Atenção aos detalhes","Raciocínio lógico","Pensamento crítico","Responsabilidade"],d:"Analisa evidências e informações para auxiliar na investigação de crimes, exigindo precisão, imparcialidade e capacidade de estabelecer relações entre diferentes elementos."}
+];
+
+let ratings = {};
+SKILLS.forEach(s => ratings[s] = 3);
+let activeFilter = 'all';
+
+function catColor(c){ return CATEGORIES.find(cc=>cc.id===c).color; }
+function catName(c){ return CATEGORIES.find(cc=>cc.id===c).name; }
+
+/* ---------- render sliders ---------- */
+const slidersEl = document.getElementById('sliders');
+SKILLS.forEach(skill => {
+  const row = document.createElement('div');
+  row.className = 'slider-row';
+  row.innerHTML = `
+    <label>${skill} <span class="val" id="val-${skill}">3</span></label>
+    <input type="range" min="0" max="5" step="1" value="3" data-skill="${skill}">
+  `;
+  slidersEl.appendChild(row);
+});
+slidersEl.addEventListener('input', e => {
+  if(e.target.matches('input[type=range]')){
+    const skill = e.target.dataset.skill;
+    ratings[skill] = parseInt(e.target.value,10);
+    document.getElementById('val-'+skill).textContent = ratings[skill];
+    renderRadar();
+    renderResults();
+  }
+});
+
+/* ---------- radar chart ---------- */
+const cx=160, cy=160, maxR=118;
+function polar(i, r){
+  const angle = (-90 + i*(360/SKILLS.length)) * Math.PI/180;
+  return [cx + r*Math.cos(angle), cy + r*Math.sin(angle)];
+}
+function renderRadar(){
+  const svg = document.getElementById('radar');
+  let html = '';
+  // rings
+  for(let ring=1; ring<=5; ring++){
+    const r = maxR*(ring/5);
+    let pts = SKILLS.map((s,i)=>polar(i,r).join(',')).join(' ');
+    html += `<polygon class="radar-ring" points="${pts}"></polygon>`;
+  }
+  // axes + labels
+  SKILLS.forEach((s,i)=>{
+    const [x,y] = polar(i,maxR);
+    html += `<line class="radar-axis" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"></line>`;
+    const [lx,ly] = polar(i,maxR+18);
+    html += `<text class="radar-label" x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle">${SKILL_SHORT[s]}</text>`;
+  });
+  // data polygon
+  let dataPts = SKILLS.map((s,i)=>polar(i, maxR*(ratings[s]/5)).join(',')).join(' ');
+  html += `<polygon class="radar-fill" points="${dataPts}"></polygon>`;
+  svg.innerHTML = html;
+
+  const total = SKILLS.reduce((a,s)=>a+ratings[s],0);
+  const top = SKILLS.slice().sort((a,b)=>ratings[b]-ratings[a]).slice(0,3);
+  document.getElementById('radarSummary').innerHTML = `Pontos fortes: <b>${top.join(', ')}</b>`;
+}
+
+/* ---------- matching ---------- */
+function matchScore(prof){
+  const sum = prof.s.reduce((a,s)=>a + ratings[s], 0);
+  return Math.round((sum / (prof.s.length*5)) * 100);
+}
+
+/* ---------- filters ---------- */
+const filtersEl = document.getElementById('filters');
+function renderFilters(){
+  let html = `<button class="filter-btn ${activeFilter==='all'?'active':''}" data-cat="all">Todas as áreas</button>`;
+  CATEGORIES.forEach(cat=>{
+    html += `<button class="filter-btn ${activeFilter===cat.id?'active':''}" data-cat="${cat.id}">
+      <span class="filter-dot" style="background:${cat.color}"></span>${cat.name}
+    </button>`;
+  });
+  filtersEl.innerHTML = html;
+}
+filtersEl.addEventListener('click', e=>{
+  const btn = e.target.closest('.filter-btn');
+  if(!btn) return;
+  const cat = btn.dataset.cat;
+  activeFilter = cat === 'all' ? 'all' : parseInt(cat,10);
+  renderFilters();
+  renderResults();
+});
+
+/* ---------- results ---------- */
+const gridEl = document.getElementById('grid');
+function renderResults(){
+  let list = PROFESSIONS.map(p => ({...p, score: matchScore(p)}));
+  if(activeFilter !== 'all') list = list.filter(p=>p.c===activeFilter);
+  list.sort((a,b)=>b.score-a.score);
+
+  document.getElementById('resultsCount').textContent = `${list.length} profissões`;
+
+  gridEl.innerHTML = list.map((p,idx)=>{
+    const color = catColor(p.c);
+    const tags = p.s.map(s=>`<span class="tag ${ratings[s]>=4?'hit':''}">${SKILL_SHORT[s]} · ${ratings[s]}</span>`).join('');
+    return `
+    <div class="card ${idx<3 && activeFilter==='all' ? 'top':''}" style="--cat-color:${color}">
+      ${idx<3 && activeFilter==='all' ? '<div class="card-top-tag">Top match</div>' : ''}
+      <div class="card-cat">${catName(p.c)}</div>
+      <h3>${p.n}</h3>
+      <div class="match-row">
+        <div class="match-bar-bg"><div class="match-bar-fill" style="width:${p.score}%"></div></div>
+        <div class="match-pct">${p.score}%</div>
+      </div>
+      <p>${p.d}</p>
+      <div class="skills-tags">${tags}</div>
+    </div>`;
+  }).join('');
+}
+
+renderFilters();
+renderRadar();
+renderResults();
+</script>
+</body>
+</html>
